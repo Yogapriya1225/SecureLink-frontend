@@ -21,8 +21,17 @@ export const setStoredToken = (token) => {
 
 export const clearStoredToken = () => setStoredToken(null);
 
+function normalizeUrl(raw, fallback) {
+    if (!raw) return fallback;
+    const cleaned = String(raw).trim().replace(/^["']|["']$/g, "").replace(/\/+$/, "");
+    return cleaned || fallback;
+}
+
+const rawApiBase = normalizeUrl(import.meta.env.VITE_API_URL, "http://localhost:3000/api");
+const apiBase = rawApiBase.endsWith("/api") ? rawApiBase : `${rawApiBase}/api`;
+
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || "http://localhost:3000/api",
+    baseURL: apiBase,
     headers: {
         "Content-Type": "application/json"
     }
@@ -60,7 +69,9 @@ api.interceptors.response.use(
 );
 
 // Base URL used for generated short links
-export const shortBase =
-    import.meta.env.VITE_SHORT_URL_BASE || "http://localhost:3000";
+export const shortBase = normalizeUrl(
+    import.meta.env.VITE_SHORT_URL_BASE,
+    "http://localhost:3000"
+);
 
 export default api;
